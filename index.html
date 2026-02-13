@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Quadratic Solver – Bilingual Step by Step | Dihad</title>
+    <link rel="icon" type="image/png" href="https://dihad.github.io/Repeating-Decimal-Operations/web%20icon.jpeg">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --accent: #f69f3b;
+            --accent-hover: #e6891a;
+            --success: #10b981;
+            --error: #ef4444;
+            --formula-bg: #f1f5f9;
+            --toggle-bg: #cbd5e1;
+            --toggle-active: #f69f3b;
+            --shadow: 0 20px 40px -12px rgba(0,0,0,0.08);
+            --footer-text: #64748b;
+            --fraction-line: #0f172a;
+        }
+
+        body.dark-mode {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f69f3b;
+            --accent-hover: #ff8800;
+            --success: #10b981;
+            --error: #ef4444;
+            --formula-bg: #0f172a;
+            --toggle-bg: #475569;
+            --toggle-active: #f69f3b;
+            --shadow: 0 20px 40px -12px #00000040;
+            --footer-text: #94a3b8;
+            --fraction-line: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .solver-container {
+            max-width: 860px;
+            width: 100%;
+        }
+
+        .solver-card {
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            padding: 28px;
+            border: 1px solid var(--border);
+        }
+
+        .solver-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title-section h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .title-section h1 span {
+            background: var(--accent);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .subhead {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 16px;
+            margin-top: 6px;
+        }
+
+        .header-toggles {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle, .lang-toggle {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text);
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .theme-toggle:hover, .lang-toggle:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .input-panel {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .coeff-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            flex: 2;
+        }
+
+        .coeff-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1 1 100px;
+            min-width: 90px;
+        }
+
+        .coeff-item label {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .coeff-item input {
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            font-family: 'Courier New', monospace;
+            background: var(--card);
+            color: var(--text);
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .coeff-item input:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(246,159,59,0.2);
+        }
+
+        .btn-solve {
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 12px 24px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+            box-shadow: 0 8px 20px rgba(246,159,59,0.3);
+            height: fit-content;
+            white-space: nowrap;
+        }
+
+        .btn-solve:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(246,159,59,0.5);
+        }
+
+        .formula-card {
+            background: var(--formula-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .formula-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .formula-fraction .numerator {
+            border-bottom: 2px solid var(--accent);
+            padding: 0 4px 2px 4px;
+        }
+
+        .formula-fraction .denominator {
+            padding: 2px 4px 0 4px;
+        }
+
+        .formula-text {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .formula-text i {
+            font-style: italic;
+            color: var(--text);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            width: 0;
+            height: 0;
+            opacity: 0;
+            position: absolute;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            background: var(--toggle-bg);
+            border-radius: 34px;
+            transition: 0.2s;
+        }
+
+        .toggle-switch:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-label input:checked + .toggle-switch {
+            background: var(--toggle-active);
+        }
+
+        .toggle-label input:checked + .toggle-switch:before {
+            transform: translateX(24px);
+        }
+
+        .equation-banner {
+            background: rgba(246,159,59,0.08);
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 1.4rem;
+            font-weight: 650;
+            font-family: 'Courier New', monospace;
+            border-left: 8px solid var(--accent);
+            margin-bottom: 24px;
+            color: var(--text);
+            word-break: break-word;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        @media (max-width: 500px) {
+            .equation-banner {
+                font-size: 1.2rem;
+                white-space: normal;
+                word-break: break-all;
+            }
+        }
+
+        .solution-output {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+
+        .step {
+            margin-bottom: 10px;
+        }
+
+        .accent-number {
+            color: var(--accent);
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 2px;
+            font-size: 0.95em;
+        }
+        .fraction .num {
+            border-bottom: 2px solid var(--fraction-line);
+            padding: 0 2px 2px 2px;
+        }
+        .fraction .den {
+            padding: 2px 2px 0 2px;
+        }
+
+        .roots-box {
+            background: rgba(16,185,129,0.08);
+            border-left: 6px solid var(--success);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .divider {
+            margin: 24px 0 16px;
+            border: none;
+            border-top: 2px dashed var(--border);
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: var(--footer-text);
+            font-size: 0.9rem;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .solver-card { padding: 20px; }
+            .title-section h1 { font-size: 1.7rem; }
+            .input-panel { flex-direction: column; align-items: stretch; }
+            .coeff-group { width: 100%; }
+            .coeff-item { min-width: 100%; }
+            .btn-solve { width: 100%; justify-content: center; }
+            .formula-card { flex-direction: column; align-items: flex-start; }
+            .toggle-container { width: 100%; justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="solver-container">
+        <div class="solver-card">
+            <div class="solver-header">
+                <div class="title-section">
+                    <h1 id="main-title">
+                        ⚡ Quadratic Solver
+                        <span id="title-badge">step‑by‑step</span>
+                    </h1>
+                    <div class="subhead" id="subhead">
+                        Factoring (split middle term) + discriminant + proper fractions
+                    </div>
+                </div>
+                <div class="header-toggles">
+                    <div class="lang-toggle" id="langToggle">
+                        <span id="langToggleText">🇧🇩 বাংলা</span>
+                    </div>
+                    <div class="theme-toggle" id="themeToggle">
+                        <span>🌙 Dark</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-panel">
+                <div class="coeff-group">
+                    <div class="coeff-item">
+                        <label id="labelA">a (x²)</label>
+                        <input type="number" id="coeffA" value="1" step="any" placeholder="1">
+                    </div>
+                    <div class="coeff-item">
+                        <label id="labelB">b (x)</label>
+                        <input type="number" id="coeffB" value="7" step="any" placeholder="7">
+                    </div>
+                    <div class="coeff-item">
+                        <label id="labelC">c (constant)</label>
+                        <input type="number" id="coeffC" value="12" step="any" placeholder="12">
+                    </div>
+                </div>
+                <button class="btn-solve" id="solveBtn">
+                    <span style="font-size:1.2rem;">→</span> <span id="solveBtnText">Solve</span>
+                </button>
+            </div>
+
+            <div class="formula-card">
+                <span class="formula-text">
+                    <span class="formula-fraction">
+                        <span class="numerator" id="formulaNumerator">−b ± √Δ</span>
+                        <span class="denominator" id="formulaDenominator">2a</span>
+                    </span>
+                    &nbsp;&nbsp;<span id="formulaLabel">(quadratic formula)</span>
+                </span>
+                <div class="toggle-container">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="formulaToggle" checked>
+                        <span class="toggle-switch"></span>
+                        <span id="formulaToggleLabel" style="color:var(--text);">Show formula steps</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="equation-banner" id="equationDisplay">
+                1x² + 7x + 12 = 0
+            </div>
+
+        
+            <div class="solution-output" id="solutionOutput">
+            </div>
+
+            
+            <div class="footer">
+                <span id="footerMadeBy">Made by</span> <a href="#" target="_blank">Dihad</a> © 2026
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const translations = {
+            en: {
+                mainTitle: "⚡ Quadratic Equation Solver",
+                titleBadge: "step‑by‑step",
+                subhead: "Factoring (split middle term) + discriminant",
+                labelA: "a (x²)",
+                labelB: "b (x)",
+                labelC: "c (constant)",
+                solveBtn: "Solve",
+                formulaNumerator: "−b ± √Δ",
+                formulaDenominator: "2a",
+                formulaLabel: "(quadratic formula)",
+                formulaToggleLabel: "Show formula steps",
+                footerMadeBy: "Made by",
+
+                stepIdentify: "Identify coefficients",
+                stepDiscriminant: "Calculate discriminant",
+                stepFactoring: "Factoring (split middle term)",
+                stepFactoringNotPossible: "Factoring not possible (non‑integer or non‑perfect‑square).",
+                stepApplyFormula: "Apply quadratic formula",
+                stepVerification: "Quadratic formula (verification):",
+                stepFormula: "Quadratic formula:",
+                doubleRoot: "Double root (Δ = 0)",
+                roots: "Roots",
+                noRealRoots: "No real roots – two complex conjugate solutions.",
+                or: "or",
+                either: "Either",
+                discriminantWord: "discriminant" 
+            },
+            bn: {
+                mainTitle: "⚡ দ্বিঘাত সমীকরণ সমাধান",
+                titleBadge: "ধাপে ধাপে",
+                subhead: "উৎপাদক (মধ্যপদ বিভক্তিকরণ) + নিশ্চায়ক",
+                labelA: "a (x²)",
+                labelB: "b (x)",
+                labelC: "c (ধ্রুবক)",
+                solveBtn: "সমাধান",
+                formulaNumerator: "−b ± √Δ",
+                formulaDenominator: "2a",
+                formulaLabel: "(দ্বিঘাত সূত্র)",
+                formulaToggleLabel: "সূত্রের ধাপ দেখান",
+                footerMadeBy: "নির্মাণে",
+                stepIdentify: "সহগ চিহ্নিত করুন",
+                stepDiscriminant: "নিশ্চায়ক গণনা করুন",
+                stepFactoring: "উৎপাদকে বিশ্লেষণ (মধ্যপদ বিভক্তিকরণ)",
+                stepFactoringNotPossible: "উৎপাদকে বিশ্লেষণ সম্ভব নয় (অ-পূর্ণসংখ্যা বা পূর্ণবর্গ নয়)।",
+                stepApplyFormula: "দ্বিঘাত সূত্র প্রয়োগ করুন",
+                stepVerification: "দ্বিঘাত সূত্র (যাচাইকরণ):",
+                stepFormula: "দ্বিঘাত সূত্র:",
+                doubleRoot: "অভিন্ন মূল (Δ = ০)",
+                roots: "মূলদ্বয়",
+                noRealRoots: "কোনো বাস্তব মূল নেই – দুটি জটিল অনুবন্ধী সমাধান।",
+                or: "অথবা",
+                either: "হয়",
+                discriminantWord: "নিশ্চায়ক",
+            }
+        };
+
+        let currentLang = localStorage.getItem('quadratic-lang') || 'en';
+
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const savedTheme = localStorage.getItem('quadratic-theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.innerHTML = '<span>☀️ Light</span>';
+        } else {
+            body.classList.remove('dark-mode');
+            themeToggle.innerHTML = '<span>🌙 Dark</span>';
+        }
+        themeToggle.addEventListener('click', function() {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            localStorage.setItem('quadratic-theme', isDark ? 'dark' : 'light');
+            themeToggle.innerHTML = isDark ? '<span>☀️ Light</span>' : '<span>🌙 Dark</span>';
+        });
+
+        const langToggle = document.getElementById('langToggle');
+        const langToggleText = document.getElementById('langToggleText');
+        function updateLanguageUI() {
+            const t = translations[currentLang];
+            document.getElementById('main-title').innerHTML = `${t.mainTitle} <span id="title-badge">${t.titleBadge}</span>`;
+            document.getElementById('subhead').innerText = t.subhead;
+            document.getElementById('labelA').innerText = t.labelA;
+            document.getElementById('labelB').innerText = t.labelB;
+            document.getElementById('labelC').innerText = t.labelC;
+            document.getElementById('solveBtnText').innerText = t.solveBtn;
+            document.getElementById('formulaNumerator').innerText = t.formulaNumerator;
+            document.getElementById('formulaDenominator').innerText = t.formulaDenominator;
+            document.getElementById('formulaLabel').innerText = t.formulaLabel;
+            document.getElementById('formulaToggleLabel').innerText = t.formulaToggleLabel;
+            document.getElementById('footerMadeBy').innerText = t.footerMadeBy;
+            langToggleText.innerText = currentLang === 'en' ? 'বাংলা' : 'English';
+            solveQuadratic();
+        }
+        langToggle.addEventListener('click', function() {
+            currentLang = currentLang === 'en' ? 'bn' : 'en';
+            localStorage.setItem('quadratic-lang', currentLang);
+            updateLanguageUI();
+        });
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) [a, b] = [b, a % b];
+            return a;
+        }
+
+        function formatTerm(coeff, variable = '', forceSign = false) {
+            if (coeff === 0) return '';
+            let sign = coeff > 0 ? (forceSign ? '+' : '') : '-';
+            let absVal = Math.abs(coeff);
+            if (absVal === 1 && variable) return sign + variable;   
+            return sign + absVal + variable;
+        }
+
+        function buildEquationString(a, b, c) {
+            let parts = [];
+            if (a !== 0) {
+                if (a === 1) parts.push('x²');
+                else if (a === -1) parts.push('-x²');
+                else parts.push(a + 'x²');
+            }
+            if (b !== 0) {
+                let term = formatTerm(b, 'x', true);
+                parts.push(term.trim());
+            }
+            if (c !== 0) {
+                let term = formatTerm(c, '', true);
+                parts.push(term.trim());
+            }
+            if (parts.length === 0) parts.push('0');
+            return parts.join(' ') + ' = 0';
+        }
+
+        function fractionHTML(num, den) {
+            return `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        }
+
+        function solveQuadratic() {
+            let a = parseFloat(document.getElementById('coeffA').value);
+            let b = parseFloat(document.getElementById('coeffB').value);
+            let c = parseFloat(document.getElementById('coeffC').value);
+            const showFormulaSteps = document.getElementById('formulaToggle').checked;
+            const t = translations[currentLang];
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                document.getElementById('solutionOutput').innerHTML = '<span style="color: var(--error);">❌ Please enter valid numbers for a, b and c.</span>';
+                return;
+            }
+            if (a === 0) {
+                document.getElementById('solutionOutput').innerHTML = '<span style="color: var(--error);">❌ Coefficient "a" cannot be zero (not quadratic).</span>';
+                return;
+            }
+
+            const eqString = buildEquationString(a, b, c);
+            document.getElementById('equationDisplay').innerHTML = eqString;
+
+            let html = '';
+            const step = (text) => { html += `<div class="step">${text}</div>`; };
+
+            step(`<span class="accent-number">1.</span> ${t.stepIdentify}: a = ${a}, b = ${b}, c = ${c}`);
+
+            let disc = b * b - 4 * a * c;
+            step(`<span class="accent-number">2.</span> ${t.stepDiscriminant}: Δ = b² − 4ac = (${b})² − 4·${a}·${c} = ${b * b} − ${4 * a * c} = ${disc}`);
+
+            const isIntegerCoeff = Number.isInteger(a) && Number.isInteger(b) && Number.isInteger(c);
+            const sqrtDisc = Math.sqrt(disc);
+            const isPerfectSquare = disc >= 0 && Number.isInteger(sqrtDisc);
+
+            let factored = false;
+
+            if (isIntegerCoeff && isPerfectSquare && disc >= 0) {
+                const ac = a * c;
+                let p = 0, q = 0, found = false;
+                for (let i = -Math.abs(ac); i <= Math.abs(ac); i++) {
+                    if (i === 0) continue;
+                    if (ac % i === 0) {
+                        let j = ac / i;
+                        if (i + j === b) {
+                            p = i;
+                            q = j;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (found) {
+                    factored = true;
+                    step(`<span class="accent-number">3.</span> ${t.stepFactoring}:`);
+
+                    let splitEq = '';
+                    if (a === 1) splitEq += 'x²';
+                    else if (a === -1) splitEq += '-x²';
+                    else splitEq += a + 'x²';
+
+                    if (p > 0) splitEq += ` + ${p === 1 ? '' : p}x`;
+                    else if (p < 0) splitEq += ` - ${Math.abs(p) === 1 ? '' : Math.abs(p)}x`;
+
+                    if (q > 0) splitEq += ` + ${q === 1 ? '' : q}x`;
+                    else if (q < 0) splitEq += ` - ${Math.abs(q) === 1 ? '' : Math.abs(q)}x`;
+
+                    if (c > 0) splitEq += ` + ${c}`;
+                    else if (c < 0) splitEq += ` - ${Math.abs(c)}`;
+
+                    splitEq += ' = 0';
+                    step(`   ${splitEq}`);
+
+                    let gcd1 = gcd(a, p);
+                    let gcd2 = gcd(q, c);
+
+                    let firstGroup = '';
+                    if (gcd1 === a) {
+                        let innerSign = (p / a) >= 0 ? '+' : '-';
+                        let innerVal = Math.abs(p / a);
+                        if (innerVal === 1) innerVal = '';
+                        let coeff = (a === 1) ? '' : (a === -1 ? '-' : a);
+                        firstGroup = `${coeff}x(x ${innerSign} ${innerVal})`.replace(/\s+/g, ' ');
+                    } else if (gcd1 === 1) {
+                        let innerSign = p >= 0 ? '+' : '-';
+                        let innerVal = Math.abs(p);
+                        if (innerVal === 1) innerVal = '';
+                        let coeff = (a === 1) ? '' : (a === -1 ? '-' : a);
+                        firstGroup = `x(${coeff}x ${innerSign} ${innerVal})`.replace(/\s+/g, ' ');
+                    } else {
+                        let innerSign = (p / gcd1) >= 0 ? '+' : '-';
+                        let innerVal = Math.abs(p / gcd1);
+                        if (innerVal === 1) innerVal = '';
+                        firstGroup = `${gcd1}x(${a / gcd1}x ${innerSign} ${innerVal})`.replace(/\s+/g, ' ');
+                    }
+
+                    let secondGroup = '';
+                    let secondSign = (c / gcd2) >= 0 ? '+' : '-';
+                    let secondInnerVal = Math.abs(c / gcd2);
+                    if (secondInnerVal === 1 && (q / gcd2) === 0) secondInnerVal = '';
+
+                    if (gcd2 === 1) {
+                        let qVal = (q === 1) ? '' : (q === -1 ? '-' : q);
+                        secondGroup = `(${qVal}x ${secondSign} ${secondInnerVal})`;
+                    } else {
+                        let qDiv = q / gcd2;
+                        let qDivStr = (qDiv === 1) ? '' : (qDiv === -1 ? '-' : qDiv);
+                        secondGroup = `${gcd2}(${qDivStr}x ${secondSign} ${secondInnerVal})`;
+                    }
+
+                    step(`   ${firstGroup} + ${secondGroup} = 0`);
+
+                    let binomPart1 = `${a / gcd1}x ${(p / gcd1) >= 0 ? '+' : '-'} ${Math.abs(p / gcd1)}`;
+                    if (a / gcd1 === 1) binomPart1 = binomPart1.replace('1x', 'x');
+                    if (a / gcd1 === -1) binomPart1 = binomPart1.replace('-1x', '-x');
+                    if (Math.abs(p / gcd1) === 1) binomPart1 = binomPart1.replace(/ [−+] 1$/, (p / gcd1) > 0 ? ' + ' : ' - '); // careful
+                    binomPart1 = binomPart1.replace(/\s+/g, ' ').trim();
+
+                    let binomPart2 = `${gcd1}x + ${gcd2}`; 
+                    if (gcd1 === 1) binomPart2 = binomPart2.replace('1x', 'x');
+                    let commonBinom = binomPart1;
+                    let otherFactor = `${gcd1}x + ${gcd2}`;
+                    if (gcd1 === 1) otherFactor = otherFactor.replace('1x', 'x');
+                    if (gcd2 === 1) otherFactor = otherFactor.replace(/\+ 1$/, '+ 1'); 
+                    step(`   (${otherFactor})(${commonBinom}) = 0`);
+
+                    let root1 = -gcd2 / gcd1;
+                    let root2 = -(p / gcd1) / (a / gcd1);
+                    if (a / gcd1 === 0) root2 = -c / q;
+
+                    let factor1Str = `${gcd1}x + ${gcd2}`;
+                    if (gcd1 === 1) factor1Str = factor1Str.replace('1x', 'x');
+                    if (gcd2 === 1) factor1Str = factor1Str.replace(/\+ 1$/, '+ 1'); 
+                    let factor2Str = commonBinom;
+
+                    step(`   ${t.either} ${factor1Str} = 0  ${t.or}  ${factor2Str} = 0`);
+                    step(`   => x = ${root1}  ${t.or}  x = ${root2}`);
+                }
+            }
+
+            if (showFormulaSteps) {
+                if (!factored) {
+                    step(`<span class="accent-number">${factored ? '4' : '3'}.</span> ${t.stepFactoringNotPossible}`);
+                    step(`<span class="accent-number">${factored ? '5' : '4'}.</span> ${t.stepApplyFormula}`);
+                } else {
+                    step(`<span class="accent-number">4.</span> ${t.stepVerification}`);
+                }
+
+                let formulaStep = `   x = ${fractionHTML(`−b ± √Δ`, `2a`)}`;
+                step(formulaStep);
+
+                let bDisplay = b;
+                let aDisplay = a;
+                let discDisplay = disc;
+                let subStep = `   = ${fractionHTML(`−(${bDisplay}) ± √${discDisplay}`, `2·${aDisplay}`)}`;
+                step(subStep);
+
+                if (disc < 0) {
+                    let realPart = (-b / (2 * a)).toFixed(4);
+                    let imagPart = (Math.sqrt(-disc) / (2 * a)).toFixed(4);
+                    step(`   = ${realPart} ± i${imagPart}`);
+                } else {
+                    let sqrtVal = Math.sqrt(disc);
+                    let r1 = (-b + sqrtVal) / (2 * a);
+                    let r2 = (-b - sqrtVal) / (2 * a);
+                    let r1disp = Number.isInteger(r1) ? r1 : r1.toFixed(4);
+                    let r2disp = Number.isInteger(r2) ? r2 : r2.toFixed(4);
+                    step(`   = ${r1disp}  ${t.or}  x = ${r2disp}`);
+                }
+            }
+
+            if (disc < 0) {
+                html += `<div class="roots-box">🔵 ${t.noRealRoots}</div>`;
+            } else if (disc === 0) {
+                let root = (-b) / (2 * a);
+                let rootDisp = Number.isInteger(root) ? root : root.toFixed(4);
+                html += `<div class="roots-box">🔵 ${t.doubleRoot}: x = ${rootDisp}</div>`;
+            } else {
+                let r1, r2;
+                if (factored) {
+                    let sqrtVal = Math.sqrt(disc);
+                    r1 = (-b + sqrtVal) / (2 * a);
+                    r2 = (-b - sqrtVal) / (2 * a);
+                } else {
+                    let sqrtVal = Math.sqrt(disc);
+                    r1 = (-b + sqrtVal) / (2 * a);
+                    r2 = (-b - sqrtVal) / (2 * a);
+                }
+                let r1disp = Number.isInteger(r1) ? r1 : r1.toFixed(4);
+                let r2disp = Number.isInteger(r2) ? r2 : r2.toFixed(4);
+                html += `<div class="roots-box">✅ ${t.roots}: x = ${r1disp}  ,  x = ${r2disp}</div>`;
+            }
+
+            document.getElementById('solutionOutput').innerHTML = html;
+        }
+
+        window.onload = function() {
+            updateLanguageUI();
+            solveQuadratic();
+            document.getElementById('solveBtn').addEventListener('click', solveQuadratic);
+            document.getElementById('formulaToggle').addEventListener('change', solveQuadratic);
+            ['coeffA', 'coeffB', 'coeffC'].forEach(id => {
+                document.getElementById(id).addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') solveQuadratic();
+                });
+            });
+        };
+    </script>
+</body>
+</html>
